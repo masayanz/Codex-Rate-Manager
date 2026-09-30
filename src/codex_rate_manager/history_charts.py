@@ -77,5 +77,5 @@ class HistoryChart(QWidget):
         super().__init__(parent); self.data={"rates":[],"recoveries":[]}; self.five=_SeriesWidget("five_remaining","5時間レート残量",QColor("#4db6ac"),self); self.weekly=_SeriesWidget("weekly_remaining","週間レート残量",QColor("#ffb74d"),self); layout=QVBoxLayout(self); layout.addWidget(self.five); layout.addWidget(self.weekly); self.setMinimumHeight(420)
     def set_data(self,data):
         self.data=data or {"rates":[],"recoveries":[]}; self.five.set_data(self.data.get("rates"),self.data.get("recoveries")); self.weekly.set_data(self.data.get("rates"),self.data.get("recoveries"))
-    def rendered_pixmap(self):
-        pix=QPixmap(self.size()); pix.fill(self.palette().window().color()); self.render(pix); return pix
+    def rendered_pixmap(self, dpr=1.0):
+        pix=QPixmap(round(self.width()*dpr),round(self.height()*dpr)); pix.setDevicePixelRatio(dpr); pix.fill(self.palette().window().color()); self.render(pix); return pix

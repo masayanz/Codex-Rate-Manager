@@ -154,9 +154,12 @@ def test_mock_transitions_and_countdown_stay_responsive(running_app):
 
 def test_tray_screenshot_action(running_app):
     app = running_app
+    from PySide6.QtWidgets import QMessageBox
+    from unittest.mock import patch
     action = next(a for a in app.tray.contextMenu().actions() if a.text() == "画面をコピー")
     app.window.hide()
-    action.trigger()
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.No):
+        action.trigger()
     assert wait_for(app.app, lambda: app.window.screenshot_message.text() == "画面をクリップボードへコピーしました")
     assert app.app.clipboard().mimeData().hasImage()
     assert wait_for(app.app, lambda: not app.window.isVisible())

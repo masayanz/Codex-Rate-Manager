@@ -103,6 +103,7 @@ class Application:
         self.window.show()
         self.monitor = Monitor(data_dir, args.mock)
         self.window.screenshot.failed.connect(lambda detail: self.monitor.command("screenshot_error", detail))
+        self.window.screenshot.history_requested.connect(lambda period: self.monitor.command("screenshot_graph", period))
         self.positions.changed.connect(self.save_position)
         self.skins.skin_changed.connect(self.update_tray)
         self.monitor.signals.update.connect(self.update)
@@ -276,6 +277,9 @@ class Application:
             self.diagnostics.update_data(data)
 
     def on_history(self, kind, data):
+        if kind == "screenshot_graph":
+            self.window.screenshot.history_ready(data)
+            return
         if self.history:
             self.history.fill("graph" if kind.startswith("graph") else kind, data)
 
@@ -348,6 +352,7 @@ class Application:
     def open_history(self):
         if not self.history:
             self.history = HistoryDialog(self.window)
+            self.window.history_dialog = self.history
             self.history.refresh.connect(lambda kind: self.monitor.command("graph_history", kind.split(":", 1)[1]) if kind.startswith("graph_history:") else self.monitor.command("history", kind))
         self.history.show()
         self.history.raise_()

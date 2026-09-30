@@ -172,6 +172,12 @@ class Monitor(threading.Thread):
         elif name == "graph_history":
             if self.db:
                 self.signals.history.emit("graph", self.db.graph_history(value or "7d"))
+        elif name == "screenshot_graph":
+            try:
+                data = self.db.graph_history(value or "7d") if self.db else None
+                self.signals.history.emit("screenshot_graph", data)
+            except Exception:
+                self.signals.history.emit("screenshot_graph", None)
         elif name == "save":
             config, webhook = value
             config = accessible_config(config)
