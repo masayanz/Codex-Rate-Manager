@@ -50,9 +50,8 @@ def test_required_cases(previous, current, expected):
 def test_fractional_changes_compare_previous_poll_not_accumulated():
     engine = Engine()
     engine.accept(snapshot(42, 60))
-    for value in (42.1, 42.9, 43.8):
-        assert recovered(engine.accept(snapshot(value, 60))) == []
-    assert recovered(engine.accept(snapshot(44.8, 60)))[0].recovery["delta"] == 1
+    for value, delta in ((42.1, 0.1), (42.9, 0.8), (43.8, 0.9), (44.8, 1)):
+        assert recovered(engine.accept(snapshot(value, 60)))[0].recovery["delta"] == delta
 
 
 def test_consecutive_increases_and_repeated_refills_get_distinct_keys():

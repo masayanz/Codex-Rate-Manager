@@ -224,10 +224,12 @@ class Engine:
         return events
 
     def export_state(self) -> dict[str, Any]:
-        return {"previous": self._previous.value if self._previous else None, "limited": self._limited, "limited_windows": dict(self._limited_windows), "recovered_windows": sorted(self._recovered_windows), "notified_resets": sorted(self._notified_resets)[-1000:], "seen": sorted(self._seen)[-2000:], "account_key": self._account_key}
+        return {"previous": self._previous.value if self._previous else None, "limited": self._limited, "limited_windows": dict(self._limited_windows), "recovered_windows": sorted(self._recovered_windows), "notified_resets": sorted(self._notified_resets)[-1000:], "seen": sorted(self._seen)[-2000:], "account_key": self._account_key, "remaining": dict(self._remaining)}
 
     def restore_state(self, data: dict[str, Any]) -> None:
-        self._remaining = {}
+        saved_remaining = data.get("remaining", {})
+        self._remaining = {key: float(value) for key, value in saved_remaining.items()
+                           if key in ("5h", "weekly") and type(value) in (int, float) and 0 <= value <= 100} if isinstance(saved_remaining, dict) else {}
         self.comparison = {}
         try:
             self._previous = State(data["previous"]) if data.get("previous") else None

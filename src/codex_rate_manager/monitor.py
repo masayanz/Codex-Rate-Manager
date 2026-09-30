@@ -275,6 +275,26 @@ class Monitor(threading.Thread):
             self.snapshot = snapshot
             state = classify(snapshot, self.config.low_threshold)
             events = self.engine.accept(snapshot, self.config.low_threshold)
+            weekly = snapshot.weekly
+            if weekly and weekly.reset_at is not None:
+                now = time.time()
+                pre_reset_at = weekly.reset_at - 23 * 3600
+                key = f"RATE_WEEKLY_PRE_RESET_23H:{weekly.reset_at}"
+                already_notified = self.db.has_notification_claim(key) if self.db else False
+                self.event("WEEKLY_PRE_RESET_23H_CHECK",
+                           f"weekly_reset_at={datetime.fromtimestamp(weekly.reset_at).astimezone().isoformat()} "
+                           f"pre_reset_23h_at={datetime.fromtimestamp(pre_reset_at).astimezone().isoformat()} "
+                           f"now={datetime.fromtimestamp(now).astimezone().isoformat()} "
+                           f"already_notified={str(already_notified).lower()} "
+                           f"event=RATE_WEEKLY_PRE_RESET_23H")
+                if pre_reset_at <= now < weekly.reset_at:
+                    five_text = f"{snapshot.five_hour.remaining:g}%" if snapshot.five_hour else "未取得"
+                    reset_text = datetime.fromtimestamp(weekly.reset_at).strftime("%Y/%m/%d %H:%M")
+                    events.append(Event("weekly_pre_reset_23h", key,
+                                        "Codex 週間レート回復まで約23時間",
+                                        "週間レートの次回回復予定まで約23時間です。\n"
+                                        f"5時間残量：{five_text}\n週間残量：{weekly.remaining:g}%\n"
+                                        f"週間回復予定：{reset_text}", "RATE_WEEKLY_PRE_RESET_23H"))
             self.event("RATE_COMPARE", json.dumps(self.engine.comparison, ensure_ascii=False))
             self.event("RATE_TRANSITION", f"previous_state={self.state.value} current_state={state.value} discord_reset_enabled={self.config.discord_reset}")
             self.diag["最終rate取得"] = datetime.now().strftime("%Y/%m/%d %H:%M:%S")
@@ -365,6 +385,9 @@ class Monitor(threading.Thread):
         try:
             self.notify_queues[channel].put_nowait((event, url))
             self.event("NOTIFICATION_QUEUED", f"notification_event_key={event.key} channel={channel}")
+            if event.event_type == "RATE_WEEKLY_PRE_RESET_23H":
+                self.event("WEEKLY_PRE_RESET_23H_QUEUED",
+                           f"weekly_pre_reset_23h_notified_for={event.key.partition(':')[2]} channel={channel}")
         except queue.Full:
             if self.db:
                 self.db.release_notification(event.key, channel)

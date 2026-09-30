@@ -431,6 +431,8 @@ class SettingsDialog(QDialog):
         check(notifications, "notifications_enabled", "通知を有効にする")
         for kind, title in (("low", "残量低下"), ("limit", "上限到達"), ("reset", "各レート枠の復帰")):
             check(notifications, "windows_" + kind, "Windows：" + title)
+        check(notifications, "weekly_recovery_notification_enabled", "週間レート通知：回復時（両チャネル）")
+        check(notifications, "weekly_pre_reset_23h_notification_enabled", "週間レート通知：回復23時間前（両チャネル）")
         self.reminders = {}
         row = QHBoxLayout()
         for minute in (30, 10, 5, 1):

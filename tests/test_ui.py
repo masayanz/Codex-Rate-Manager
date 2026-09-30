@@ -193,6 +193,8 @@ def test_notification_channels_are_independent(running_app):
     app.open_history()
     app.monitor.command("mock", "LIMITED_5H")
     assert wait_for(app.app, lambda: app.latest_state == "LIMITED_5H")
+    app.monitor.command("mock", "RESET")
+    assert wait_for(app.app, lambda: app.latest_state == "AVAILABLE")
     def both_results():
         app.monitor.command("history", "notifications")
         table = app.history.tables["notifications"]

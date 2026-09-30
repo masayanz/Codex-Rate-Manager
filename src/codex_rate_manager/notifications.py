@@ -76,15 +76,15 @@ class NotificationManager:
             self.log("NOTIFICATION_SKIPPED", f"event_type={event.event_type} notification_event_key={event.key} reason=still_limited_or_coalesced")
             return
 
-        # 自動通知は「残量が前回より増えた」回復イベントだけに限定する。
-        # limit / low / reminder / resetAt到達 / state変化だけでは通知しない。
+        # 実回復と週間23時間前の予定通知は独立したイベントとして扱う。
         is_recovery = (
             event.event_type in {"RATE_5H_RECOVERED", "RATE_WEEKLY_RECOVERED"}
             and event.recovery is not None
             and float(event.recovery.get("delta", 0) or 0) > 0
         )
 
-        if event.kind != "test" and not is_recovery:
+        is_weekly_pre_reset = event.event_type == "RATE_WEEKLY_PRE_RESET_23H" and event.kind == "weekly_pre_reset_23h"
+        if event.kind != "test" and not (is_recovery or is_weekly_pre_reset):
             self.log(
                 "NOTIFICATION_SKIPPED",
                 f"event_type={event.event_type or event.kind} notification_event_key={event.key} "
@@ -99,7 +99,11 @@ class NotificationManager:
             else:
                 enabled = config.notifications_enabled and (channel == "WINDOWS" or config.discord_enabled)
                 enabled = enabled and getattr(config, f"{channel.lower()}_reset", False)
-                reason = "recovery_increase" if enabled else "settings_disabled"
+                if event.event_type == "RATE_WEEKLY_RECOVERED":
+                    enabled = enabled and config.weekly_recovery_notification_enabled
+                if is_weekly_pre_reset:
+                    enabled = enabled and config.weekly_pre_reset_23h_notification_enabled
+                reason = ("weekly_pre_reset_23h" if is_weekly_pre_reset else "recovery_increase") if enabled else "settings_disabled"
             self.log("NOTIFICATION_ROUTING", f"event_type={event.event_type or event.kind} notification_event_key={event.key} channel={channel} notifications_enabled={config.notifications_enabled} discord_enabled={config.discord_enabled} discord_reset_enabled={config.discord_reset} enabled={enabled} reason={reason}")
             if enabled:
                 self.enqueue(channel, event, url)

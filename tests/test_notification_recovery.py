@@ -89,13 +89,14 @@ def test_initial_available_does_not_emit_recovery_event():
     assert recovery_events(Engine().accept(snapshot(100, 50))) == []
 
 
-def test_limit_epoch_jitter_and_restart_establish_new_baseline():
+def test_limit_epoch_jitter_and_restart_preserve_baseline():
     engine = Engine()
     engine.accept(snapshot(0, 50, five_reset=1000.0))
     assert engine.accept(snapshot(0, 50, five_reset=1001.0)) == []
     restored = Engine()
     restored.restore_state(engine.export_state())
-    assert recovery_events(restored.accept(snapshot(100, 50, five_reset=2000.0))) == []
+    event, = recovery_events(restored.accept(snapshot(100, 50, five_reset=2000.0)))
+    assert event.event_type == "RATE_5H_RECOVERED"
 
 
 def test_partial_recovery_survives_restart_without_repeating_five_hour_event():
@@ -133,7 +134,7 @@ def test_monitor_routes_one_reset_key_to_each_enabled_channel_once(tmp_path):
     monitor = Monitor(tmp_path)
     monitor.db = Database(tmp_path)
     monitor.config = Config(notifications_enabled=True, discord_enabled=True, discord_reset=True)
-    event = Event("reset", "RATE_5H_RECOVERED:1000.0", "recovered", "resume", "RATE_5H_RECOVERED")
+    event = Event("reset", "RATE_5H_RECOVERED:1000.0", "recovered", "resume", "RATE_5H_RECOVERED", {"delta": 1})
 
     monitor.notify(event, "url")
     monitor.notify(event, "url")

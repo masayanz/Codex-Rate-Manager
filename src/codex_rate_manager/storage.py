@@ -18,6 +18,8 @@ class Config:
     discord_low: bool = True
     discord_limit: bool = True
     discord_reset: bool = True
+    weekly_recovery_notification_enabled: bool = True
+    weekly_pre_reset_23h_notification_enabled: bool = True
     reminders: list[int] = field(default_factory=lambda: [10])
     notifications_enabled: bool = True
     autostart: bool = False
@@ -173,6 +175,8 @@ class Database:
         import time
         try: self.conn.execute("INSERT INTO notification_claims VALUES(?,?,?)",(key,channel,time.time())); self.conn.commit(); return True
         except sqlite3.IntegrityError: self.conn.rollback(); return False
+    def has_notification_claim(self, key):
+        return self.conn.execute("SELECT 1 FROM notification_claims WHERE key=? LIMIT 1", (key,)).fetchone() is not None
     def notification(self,kind,channel,result,message):
         msg=redact(message); msg=msg if isinstance(msg,str) else json.dumps(msg,ensure_ascii=False)
         success = result if isinstance(result, bool) else str(result).lower() in {"1", "true", "ok", "success", "成功", "sent"}
