@@ -2,7 +2,15 @@
 
 Codex Plus の5時間枠と週間枠を Codex App Server から定期取得し、残量・リセット時刻・接続状態をタスクトレイから確認する Windows 常駐アプリです。リセット予定時刻だけで利用可能と判断せず、各枠の前回取得残量と今回残量を独立して比較し、増えた枠を回復として通知します。0%からの復帰だけでなく途中補充・強制リセットも対象です。もう一方の枠が減少中・0%でも通知し、両枠が増えれば各1件送ります。保存済みの前回残量がない初回取得は基準値の保存だけを行います。
 
-## 動作環境
+## Windows 配布版（v0.1.0）
+
+[GitHub Releases](https://github.com/masayanz/Codex-Rate-Manager/releases/tag/v0.1.0) の Assets で `CodexRateManager-v0.1.0-Windows-x64.zip` を選び、展開した `CodexRateManager.exe` を起動してください。`Source code` は配布版ではありません。インストーラーや別途Pythonの導入は不要です。**残量取得には、同じWindowsユーザーでログイン済みの Codex CLI が必要です。**
+
+Python・Codex CLI がないWindowsユーザー環境では、起動と `DISCONNECTED` 表示を確認済みです。この環境でのログイン済み CLI を使った残量取得は未検証です。EXE は未署名のため、SmartScreen の警告が出る場合は公式リリースの配布元と ZIP の SHA-256 を確認してください。入手元やハッシュを確認できない場合は実行しないでください。
+
+画像つきマニュアルは、展開したZIPの `manual/index.html` をブラウザーで開いてください。 `manual/images` はそのまま残します。配布後に追加した案内はリリースページと [リポジトリのマニュアル](docs/manual/index.html) に掲載します。
+
+## 開発環境（ソースから動かす場合）
 
 スクリーンショット付きの操作説明は [利用者マニュアル（HTML）](docs/manual/index.html) を参照してください。ブラウザーで開いて閲覧できます。配布時は `docs/manual` フォルダー全体を渡してください。
 
@@ -13,7 +21,7 @@ Codex Plus の5時間枠と週間枠を Codex App Server から定期取得し�
 
 アプリは Windows 向けです。WSL2 と `.sh` スクリプトは使用しません。
 
-## セットアップと起動
+## ソースからのセットアップと起動
 
 PowerShellでリポジトリのフォルダーを開き、次を実行します。
 
@@ -130,7 +138,7 @@ Discord通知を有効にした後、設定画面の「Discord通知テスト」
 .\scripts\build.ps1
 ```
 
-生成先は `dist\CodexRateManager.exe` です。このEXEだけを配布・移動して起動できます。Codex CLIとログイン済み環境は必要です。ビルド後にEXEを移動した場合は自動起動設定を再保存してください。既存の配布物は `.cache/build-preserved` へ退避します。ビルド前に旧版をトレイメニューの「終了」から終了してください。
+生成先は `dist\CodexRateManager.exe` です。このEXEだけを配布・移動して起動できます。残量取得には、Codex CLIとログイン済み環境が必要です。ビルド後にEXEを移動した場合は自動起動設定を再保存してください。既存の配布物は `.cache/build-preserved` へ退避します。ビルド前に旧版をトレイメニューの「終了」から終了してください。
 
 ## トラブルシューティング
 
